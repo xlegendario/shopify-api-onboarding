@@ -97,22 +97,34 @@ app.get("/shopify/callback", async (req, res) => {
       return res.status(401).send("Invalid HMAC");
     }
 
+    /*
+      expiring=1: apps created from 01-12-2026 get no lasting token any more.
+      The access token lives an hour; the refresh token is what matters.
+      Put it in Merchants "Shopify Refresh Token" (with the app's Client ID
+      and Secret) and the engine's shopify-tokens job keeps "Shopify Token"
+      fresh from then on.
+    */
     const tokenResponse = await fetch(`https://${shop}/admin/oauth/access_token`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json"
       },
-      body: JSON.stringify({
+      body: new URLSearchParams({
         client_id: CLIENT_ID,
         client_secret: CLIENT_SECRET,
-        code
-      })
+        code,
+        expiring: "1"
+      }).toString()
     });
 
     const data = await tokenResponse.json();
 
     console.log("SHOP:", shop);
+    console.log("CLIENT ID:", CLIENT_ID);
     console.log("ACCESS TOKEN:", data.access_token);
+    console.log("REFRESH TOKEN:", data.refresh_token);
+    console.log("EXPIRES IN (s):", data.expires_in, "- refresh token valid (s):", data.refresh_token_expires_in);
     console.log("SCOPES:", data.scope);
 
     /*
@@ -123,8 +135,11 @@ app.get("/shopify/callback", async (req, res) => {
       token still works for everything else, which is what makes it hard to
       spot.
     */
+    // Shopify leaves read_x out when it grants write_x, so that counts too.
     const granted = String(data.scope || "").split(",");
-    const missing = SCOPES.filter((scope) => !granted.includes(scope));
+    const missing = SCOPES.filter(
+      (scope) => !granted.includes(scope) && !granted.includes(scope.replace(/^read_/, "write_"))
+    );
 
     if (missing.length) {
       console.warn("LET OP - niet toegekend:", missing.join(", "));
