@@ -3,6 +3,12 @@ const crypto = require("crypto");
 
 const app = express();
 
+// The Lojiq logo (white lettering, so it needs a dark background), for the page below.
+app.get("/logo.png", (req, res) => {
+  res.set("Cache-Control", "public, max-age=86400");
+  res.sendFile(require("path").join(__dirname, "logo.png"));
+});
+
 const CLIENT_ID = process.env.SHOPIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SHOPIFY_CLIENT_SECRET;
 
@@ -156,21 +162,21 @@ function page(ok) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Lojiq</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f6f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1a1a1a; }
-  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); padding: 48px 40px; max-width: 420px; margin: 24px; text-align: center; }
-  .icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 24px; background: ${ok ? "#e3f5ea" : "#fdecea"}; }
-  .icon svg { width: 28px; height: 28px; fill: none; stroke: ${ok ? "#1f8a4c" : "#c4321f"}; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0e11; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f2f2f5; }
+  .card { background: #17171b; border: 1px solid #26262c; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.45); padding: 40px 40px 44px; max-width: 420px; margin: 24px; text-align: center; }
+  .logo { display: block; width: 150px; height: auto; margin: 0 auto 36px; }
+  .icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 24px; background: ${ok ? "linear-gradient(180deg, #56b8fb, #4f63f2)" : "rgba(240,68,56,.16)"}; }
+  .icon svg { width: 28px; height: 28px; fill: none; stroke: ${ok ? "#fff" : "#ff7a70"}; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   h1 { font-size: 22px; margin: 0 0 12px; font-weight: 650; }
-  p { font-size: 15px; line-height: 1.55; color: #5c5f62; margin: 0; }
-  .brand { margin-top: 32px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8c9196; }
+  p { font-size: 15px; line-height: 1.55; color: #9a9aa4; margin: 0; }
 </style>
 </head>
 <body>
   <main class="card">
+    <img class="logo" src="/logo.png" alt="Lojiq">
     <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></div>
     <h1>${title}</h1>
     <p>${text}</p>
-    <div class="brand">Lojiq</div>
   </main>
 </body>
 </html>`;
