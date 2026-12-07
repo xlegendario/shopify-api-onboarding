@@ -124,16 +124,57 @@ app.get("/shopify/callback", async (req, res) => {
       console.warn("LET OP - niet toegekend:", missing.join(", "));
     }
 
-    res.send(`
-      <h2>Shopify app installed</h2>
-      <p>Store: ${shop}</p>
-      <p>Token ontvangen. Check Render logs.</p>
-    `);
+    if (!data.access_token) {
+      console.error("NO ACCESS TOKEN:", JSON.stringify(data));
+      return res.status(502).send(page(false));
+    }
+
+    res.send(page(true));
   } catch (error) {
     console.error(error);
-    res.status(500).send("Install failed");
+    res.status(500).send(page(false));
   }
 });
+
+/*
+  What the store sees after installing. Kept plain on purpose: no store name,
+  no link - the store has no portal login yet at this point, we set that up.
+*/
+function page(ok) {
+  const title = ok ? "Installation complete" : "Something went wrong";
+  const text = ok
+    ? "The Lojiq app is now connected to your store. You can close this page, we'll take it from here."
+    : "The installation could not be finished. Please try again, or let us know and we'll sort it out.";
+  const icon = ok
+    ? '<path d="M7 12.5l3.2 3.2L17 9" />'
+    : '<path d="M12 7.5v5.5" /><path d="M12 16.5h.01" />';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} · Lojiq</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f6f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); padding: 48px 40px; max-width: 420px; margin: 24px; text-align: center; }
+  .icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 24px; background: ${ok ? "#e3f5ea" : "#fdecea"}; }
+  .icon svg { width: 28px; height: 28px; fill: none; stroke: ${ok ? "#1f8a4c" : "#c4321f"}; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 22px; margin: 0 0 12px; font-weight: 650; }
+  p { font-size: 15px; line-height: 1.55; color: #5c5f62; margin: 0; }
+  .brand { margin-top: 32px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8c9196; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></div>
+    <h1>${title}</h1>
+    <p>${text}</p>
+    <div class="brand">Lojiq</div>
+  </main>
+</body>
+</html>`;
+}
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
